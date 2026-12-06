@@ -3,16 +3,19 @@ import os
 import anthropic
 
 diff = os.getenv("DIFF", "")
-model = os.getenv("ANTHROPIC_MODEL") or "claude-haiku-4-5"
+model = os.getenv("ANTHROPIC_MODEL") or "claude-opus-5-5"
 
 if not diff.strip():
     review = "No diff found."
 else:
     client = anthropic.Anthropic()  # uses env vars
 
-    response = client.messages.create(
+    response = client.beta.messages.create(
         model=model,
         max_tokens=16000,
+        # If the model declines, retry server-side on Anthropic's recommended fallback.
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
         system="You're a careful assistant reviewing commit diffs for mistakes or bad practices.",
         messages=[
             {"role": "user", "content": f"Please review the following git diff and identify any problems or mistakes. Use alert emoticons ONLY when calling out serious issues. Format your response using Markdown and write it first in Italian, then English:\n\n{diff}"}
