@@ -17,21 +17,22 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.x'
+          python-version: '3.13'
 
       - name: Install dependencies
-        run: pip install anthropic
+        run: pip install 'anthropic>=1,<2'
 
       - name: Run AI review on commit diff
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_MODEL: ${{ vars.ANTHROPIC_MODEL }}
         run: |
           DIFF=$(git diff HEAD^1 HEAD)
           export DIFF
           python3 scripts/ai_review.py
 
       - name: Send email
-        uses: dawidd6/action-send-mail@v5
+        uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
           server_port: ${{ secrets.SMTP_PORT }}
@@ -46,7 +47,7 @@ jobs:
 
       - name: Send failure notification
         if: failure()
-        uses: dawidd6/action-send-mail@v5
+        uses: dawidd6/action-send-mail@v24
         with:
           server_address: ${{ secrets.SMTP_SERVER }}
           server_port: ${{ secrets.SMTP_PORT }}
